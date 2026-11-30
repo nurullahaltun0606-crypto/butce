@@ -40,16 +40,16 @@ button{background:#2563eb;color:#fff;border:none;font-weight:bold;cursor:pointer
 </div>
 <div id="app" class="box" style="display:none">
   <div class="card flex"><b>Dönem</b><input type="month" id="ay" style="width:auto;margin:0" onchange="ciz()"></div>
-  <div class="card flex no-print"><b style="font-size:13px">Günlük Bütçe (₺)</b><div class="flex"><input type="number" id="gIn" value="2000" style="width:95px;margin:0;padding:6px;text-align:right;font-weight:bold"><button type="button" onclick="gKaydet()" class="bsm" id="bGun">Güncelle</button></div></div>
+  <div class="card flex no-print"><b style="font-size:13px">Aylık Bütçe (₺)</b><div class="flex"><input type="number" id="gIn" value="50000" style="width:110px;margin:0;padding:6px;text-align:right;font-weight:bold"><button type="button" onclick="gKaydet()" class="bsm" id="bGun">Güncelle</button></div></div>
   <div class="hero"><small id="bilgi">Kalan Net Bütçe</small><h1 id="net">0 ₺</h1><div id="devirBilgi" class="devir">Önceki Aydan Devir: 0 ₺</div></div>
   <div class="g3">
-    <div style="color:#2563eb"><span>Taban</span><b id="taban">0 ₺</b></div>
+    <div style="color:#2563eb"><span>Aylık Taban</span><b id="taban">0 ₺</b></div>
     <div style="color:#16a34a"><span>Ek Gelir</span><b id="gelir">0 ₺</b></div>
     <div style="color:#dc2626"><span>Harcama</span><b id="gider">0 ₺</b></div>
   </div>
   <form id="frm" class="card no-print">
     <select id="tur" onchange="tDeg()"><option value="Gider">Gider (- Düş)</option><option value="Gelir">Gelir (+ Ekle)</option></select>
-    <select id="kat" onchange="kDeg()"><option>Market</option><option>Yemek / Kafe</option><option>Yakıt / Ulaşım</option><option>Fatura</option><option>fuzul ev / aidat</option><option>firdevs &melek egitim</option><option>Alışveriş</option><option value="Diğer">Diğer (Elle Yaz)</option></select>
+    <select id="kat" onchange="kDeg()"><option>Market</option><option>Yemek / Kafe</option><option>Yakıt / Ulaşım</option><option>Fatura</option><option>Kira / Aidat</option><option>Sağlık</option><option>Alışveriş</option><option value="Diğer">Diğer (Elle Yaz)</option></select>
     <input type="text" id="ozel" placeholder="Kategori adı..." style="display:none">
     <input type="text" id="acik" placeholder="Açıklama (İsteğe bağlı)">
     <input type="number" id="tut" placeholder="Tutar (₺)" step="0.01" required>
@@ -76,13 +76,12 @@ document.getElementById("pin").onkeypress=e=>{if(e.key==="Enter")giris();};
 if(sessionStorage.getItem("yetki")==="ok")ac();
 function tDeg(){document.getElementById("kat").innerHTML=document.getElementById("tur").value==="Gelir"?'<option>Maaş</option><option>Ek İş</option><option>Satış Geliri</option><option value="Diğer">Diğer (Elle Yaz)</option>':'<option>Market</option><option>Yemek / Kafe</option><option>Yakıt / Ulaşım</option><option>Fatura</option><option>Kira / Aidat</option><option>Sağlık</option><option>Alışveriş</option><option value="Diğer">Diğer (Elle Yaz)</option>';document.getElementById("ozel").style.display="none";}
 function kDeg(){document.getElementById("ozel").style.display=document.getElementById("kat").value==="Diğer"?"block":"none";}
-function gBul(s){let t=2000;for(const a of Object.keys(ayarlar||{}).sort())if(a<=s)t=Number(ayarlar[a])||2000;return t;}
-function ayTaban(s){const p=s.split("-"),y=+p.at(0),m=+p.at(1),top=new Date(y,m,0).getDate();let g=0;for(let i=1;i<=top;i++)if(new Date(y,m-1,i).getDay()!==0)g++;return{gun:g,gunluk:gBul(s),tutar:g*gBul(s)};}
+function ayTaban(s){let t=50000;for(const a of Object.keys(ayarlar||{}).sort())if(a<=s)t=Number(ayarlar[a])||50000;return t;}
 function sonAy(s){const p=s.split("-");let y=+p.at(0),m=+p.at(1)+1;if(m>12){m=1;y++;}return y+"-"+String(m).padStart(2,"0");}
-function devirBul(h){const tum=["2026-11",...Object.values(kayitlar||{}).map(r=>r.ay),...Object.keys(ayarlar||{})].filter(Boolean).sort();if(tum.at(0)>=h)return 0;let c=tum.at(0),dv=0;while(c<h){let gl=0,gd=0;for(const r of Object.values(kayitlar||{}))if(r.ay===c){const m=parseFloat(r.tutar)||0;if(r.tur==="Gelir")gl+=m;else gd+=m;}dv+=(ayTaban(c).tutar+gl)-gd;c=sonAy(c);}return dv;}
+function devirBul(h){const tum=["2026-11",...Object.values(kayitlar||{}).map(r=>r.ay),...Object.keys(ayarlar||{})].filter(Boolean).sort();if(tum.at(0)>=h)return 0;let c=tum.at(0),dv=0;while(c<h){let gl=0,gd=0;for(const r of Object.values(kayitlar||{}))if(r.ay===c){const m=parseFloat(r.tutar)||0;if(r.tur==="Gelir")gl+=m;else gd+=m;}dv+=(ayTaban(c)+gl)-gd;c=sonAy(c);}return dv;}
 async function gKaydet(){const v=parseFloat(document.getElementById("gIn").value);if(!v||v<=0)return;const b=document.getElementById("bGun");b.disabled=true;await fetch(`${DB}/ayarlar/${ayEl.value}.json`,{method:"PUT",body:JSON.stringify(v)});ayarlar[ayEl.value]=v;b.disabled=false;ciz();}
 function ciz(){
-  const sec=ayEl.value,tb=ayTaban(sec),dv=devirBul(sec);document.getElementById("gIn").value=tb.gunluk;
+  const sec=ayEl.value,taban=ayTaban(sec),dv=devirBul(sec);document.getElementById("gIn").value=taban;
   const lst=document.getElementById("lst");lst.innerHTML="";let gl=0,gd=0,say=0,ktGd={},ktGl={};
   for(const [id,r] of Object.entries(kayitlar||{}).reverse()){
     if(r.ay!==sec)continue;say++;const mik=parseFloat(r.tutar)||0;
@@ -95,9 +94,9 @@ function ciz(){
   document.getElementById("ozGd").innerHTML=gdK.length?gdK.map(k=>`<div class="so"><span>${k}</span><b>${ktGd[k].toLocaleString("tr-TR")} ₺</b></div>`).join(""):'<small style="color:#64748b">Gider yok.</small>';
   document.getElementById("ozGl").innerHTML=glK.length?glK.map(k=>`<div class="so"><span>${k}</span><b>${ktGl[k].toLocaleString("tr-TR")} ₺</b></div>`).join(""):'<small style="color:#64748b">Ek gelir yok.</small>';
   if(!say)lst.innerHTML='<small style="color:#64748b">Kayıt yok.</small>';
-  const kalan=(dv+tb.tutar+gl)-gd;document.getElementById("bilgi").innerText=`Kalan Net Bütçe (${tb.gun} Gün × ${tb.gunluk.toLocaleString("tr-TR")} ₺)`;
+  const kalan=(dv+taban+gl)-gd;document.getElementById("bilgi").innerText="Kalan Net Bütçe (Aylık Sabit)";
   document.getElementById("devirBilgi").innerText=`Önceki Aydan Devir: ${dv>=0?'+':''}${dv.toLocaleString("tr-TR")} ₺`;
-  document.getElementById("taban").innerText=tb.tutar.toLocaleString("tr-TR")+" ₺";document.getElementById("gelir").innerText="+"+gl.toLocaleString("tr-TR")+" ₺";document.getElementById("gider").innerText="-"+gd.toLocaleString("tr-TR")+" ₺";
+  document.getElementById("taban").innerText=taban.toLocaleString("tr-TR")+" ₺";document.getElementById("gelir").innerText="+"+gl.toLocaleString("tr-TR")+" ₺";document.getElementById("gider").innerText="-"+gd.toLocaleString("tr-TR")+" ₺";
   const n=document.getElementById("net");n.innerText=kalan.toLocaleString("tr-TR")+" ₺";n.style.color=kalan>=0?"#86efac":"#fca5a5";
 }
 function excel(){const s=ayEl.value;let c="\uFEFFTarih;Tür;Kategori;Açıklama;Tutar\n";for(const r of Object.values(kayitlar||{}))if(r.ay===s)c+=[r.tarih,r.tur,r.kategori,(r.aciklama||"-").replace(/;/g,","),String(r.tutar).replace(".",",")].join(";")+"\n";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv;charset=utf-8;"}));a.download="butce-"+s+".csv";a.click();}
