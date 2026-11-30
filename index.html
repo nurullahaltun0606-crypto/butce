@@ -1,0 +1,109 @@
+<!-- Telif ve kullanım hakkı Sertan Alver'e aittir © 2026 -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sertan Alver — Bütçe Takip</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif;-webkit-user-select:none;user-select:none}
+input,select{-webkit-user-select:text;user-select:text}
+body{background:#f1f5f9;margin:0;padding:12px;color:#0f172a}
+.box{max-width:540px;margin:auto}.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hero{background:#1e293b;color:#fff;text-align:center;padding:16px;border-radius:12px;margin-bottom:8px}
+.hero h1{margin:4px 0;font-size:26px;color:#86efac}
+.devir{display:inline-block;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:12px;font-size:11px;color:#e2e8f0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;text-align:center}
+.g3 div{background:#fff;padding:8px 4px;border-radius:10px;font-size:13px;font-weight:bold}
+.g3 span{display:block;font-size:11px;color:#64748b;font-weight:normal}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sutun{background:#f8fafc;padding:8px;border-radius:8px;border:1px solid #e2e8f0}
+.sutun h5{margin:0 0 6px;font-size:12px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}
+.so{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:#334155}
+input,select,button{width:100%;padding:9px;margin-bottom:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+button{background:#2563eb;color:#fff;border:none;font-weight:bold;cursor:pointer;margin:0}
+.bsm{width:auto;padding:6px 10px;font-size:12px}.bex{width:auto;padding:5px 9px;background:#16a34a;font-size:11px}.bpr{width:auto;padding:5px 9px;background:#475569;font-size:11px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9}
+.del{width:auto;padding:4px 8px;background:#fee2e2;color:#dc2626;font-size:12px;margin-left:6px}
+.imza{text-align:center;font-size:11px;color:#64748b;margin-top:10px}
+#kilit{max-width:330px;margin:70px auto;text-align:center}
+@media print{body{background:#fff;padding:0}.no-print,.del{display:none!important}.card,.hero,.g3 div{box-shadow:none;border:1px solid #cbd5e1}.hero,.devir{background:#fff;color:#0f172a}.hero h1{color:#0f172a}}
+</style>
+</head>
+<body>
+<div id="kilit" class="card">
+  <h3 style="margin-top:0">Yetkili Girişi</h3>
+  <input type="password" id="pin" placeholder="Erişim PIN Kodunuz..." style="text-align:center;font-size:18px">
+  <button type="button" onclick="giris()">Giriş Yap</button>
+  <small id="hata" style="color:#dc2626;display:block;margin-top:6px"></small>
+  <div class="imza">Telif ve kullanım hakkı <b>Sertan Alver</b>'e aittir © 2026</div>
+</div>
+<div id="app" class="box" style="display:none">
+  <div class="card flex"><b>Dönem</b><input type="month" id="ay" style="width:auto;margin:0" onchange="ciz()"></div>
+  <div class="card flex no-print"><b style="font-size:13px">Günlük Bütçe (₺)</b><div class="flex"><input type="number" id="gIn" value="2000" style="width:95px;margin:0;padding:6px;text-align:right;font-weight:bold"><button type="button" onclick="gKaydet()" class="bsm" id="bGun">Güncelle</button></div></div>
+  <div class="hero"><small id="bilgi">Kalan Net Bütçe</small><h1 id="net">0 ₺</h1><div id="devirBilgi" class="devir">Önceki Aydan Devir: 0 ₺</div></div>
+  <div class="g3">
+    <div style="color:#2563eb"><span>Taban</span><b id="taban">0 ₺</b></div>
+    <div style="color:#16a34a"><span>Ek Gelir</span><b id="gelir">0 ₺</b></div>
+    <div style="color:#dc2626"><span>Harcama</span><b id="gider">0 ₺</b></div>
+  </div>
+  <form id="frm" class="card no-print">
+    <select id="tur" onchange="tDeg()"><option value="Gider">Gider (- Düş)</option><option value="Gelir">Gelir (+ Ekle)</option></select>
+    <select id="kat" onchange="kDeg()"><option>Market</option><option>Yemek / Kafe</option><option>Yakıt / Ulaşım</option><option>Fatura</option><option>Kira / Aidat</option><option>Sağlık</option><option>Alışveriş</option><option value="Diğer">Diğer (Elle Yaz)</option></select>
+    <input type="text" id="ozel" placeholder="Kategori adı..." style="display:none">
+    <input type="text" id="acik" placeholder="Açıklama (İsteğe bağlı)">
+    <input type="number" id="tut" placeholder="Tutar (₺)" step="0.01" required>
+    <button type="submit" id="btn">Kaydet</button>
+  </form>
+  <div class="card">
+    <div class="flex" style="margin-bottom:8px"><b style="font-size:13px">Kategori Özeti</b><div class="flex no-print"><button type="button" onclick="excel()" class="bex">Excel (.csv)</button><button type="button" onclick="window.print()" class="bpr">Yazdır / PDF</button></div></div>
+    <div class="g2">
+      <div class="sutun"><h5 style="color:#dc2626">Gider Özeti (-)</h5><div id="ozGd"></div></div>
+      <div class="sutun"><h5 style="color:#16a34a">Gelir Özeti (+)</h5><div id="ozGl"></div></div>
+    </div>
+  </div>
+  <div id="lst" class="card">Yükleniyor...</div>
+  <div class="imza">Telif ve kullanım hakkı <b>Sertan Alver</b>'e aittir © 2026 — Tüm Hakları Saklıdır.</div>
+</div>
+<script>
+document.addEventListener("contextmenu",e=>e.preventDefault());
+const DB="https://"+"butce-takip-9d67d-default-rtdb"+".firebaseio.com";
+let kayitlar={},ayarlar={},ayEl=document.getElementById("ay"),d=new Date();
+ayEl.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+function ac(){document.getElementById("kilit").style.display="none";document.getElementById("app").style.display="block";ciz();yukle();}
+function giris(){if(document.getElementById("pin").value.trim()==="1983"){sessionStorage.setItem("yetki","ok");ac();}else{document.getElementById("hata").innerText="Hatalı PIN!";}}
+document.getElementById("pin").onkeypress=e=>{if(e.key==="Enter")giris();};
+if(sessionStorage.getItem("yetki")==="ok")ac();
+function tDeg(){document.getElementById("kat").innerHTML=document.getElementById("tur").value==="Gelir"?'<option>Maaş</option><option>Ek İş</option><option>Satış Geliri</option><option value="Diğer">Diğer (Elle Yaz)</option>':'<option>Market</option><option>Yemek / Kafe</option><option>Yakıt / Ulaşım</option><option>Fatura</option><option>Kira / Aidat</option><option>Sağlık</option><option>Alışveriş</option><option value="Diğer">Diğer (Elle Yaz)</option>';document.getElementById("ozel").style.display="none";}
+function kDeg(){document.getElementById("ozel").style.display=document.getElementById("kat").value==="Diğer"?"block":"none";}
+function gBul(s){let t=2000;for(const a of Object.keys(ayarlar||{}).sort())if(a<=s)t=Number(ayarlar[a])||2000;return t;}
+function ayTaban(s){const p=s.split("-"),y=+p.at(0),m=+p.at(1),top=new Date(y,m,0).getDate();let g=0;for(let i=1;i<=top;i++)if(new Date(y,m-1,i).getDay()!==0)g++;return{gun:g,gunluk:gBul(s),tutar:g*gBul(s)};}
+function sonAy(s){const p=s.split("-");let y=+p.at(0),m=+p.at(1)+1;if(m>12){m=1;y++;}return y+"-"+String(m).padStart(2,"0");}
+function devirBul(h){const tum=["2026-11",...Object.values(kayitlar||{}).map(r=>r.ay),...Object.keys(ayarlar||{})].filter(Boolean).sort();if(tum.at(0)>=h)return 0;let c=tum.at(0),dv=0;while(c<h){let gl=0,gd=0;for(const r of Object.values(kayitlar||{}))if(r.ay===c){const m=parseFloat(r.tutar)||0;if(r.tur==="Gelir")gl+=m;else gd+=m;}dv+=(ayTaban(c).tutar+gl)-gd;c=sonAy(c);}return dv;}
+async function gKaydet(){const v=parseFloat(document.getElementById("gIn").value);if(!v||v<=0)return;const b=document.getElementById("bGun");b.disabled=true;await fetch(`${DB}/ayarlar/${ayEl.value}.json`,{method:"PUT",body:JSON.stringify(v)});ayarlar[ayEl.value]=v;b.disabled=false;ciz();}
+function ciz(){
+  const sec=ayEl.value,tb=ayTaban(sec),dv=devirBul(sec);document.getElementById("gIn").value=tb.gunluk;
+  const lst=document.getElementById("lst");lst.innerHTML="";let gl=0,gd=0,say=0,ktGd={},ktGl={};
+  for(const [id,r] of Object.entries(kayitlar||{}).reverse()){
+    if(r.ay!==sec)continue;say++;const mik=parseFloat(r.tutar)||0;
+    if(r.tur==="Gelir"){gl+=mik;ktGl[r.kategori]=(ktGl[r.kategori]||0)+mik;}else{gd+=mik;ktGd[r.kategori]=(ktGd[r.kategori]||0)+mik;}
+    const f=mik.toLocaleString("tr-TR")+" ₺",div=document.createElement("div");div.className="row";
+    div.innerHTML=`<div><b>${r.kategori}</b> <small>(${r.aciklama||'-'})</small><br><small style="color:#64748b">${r.tarih}</small></div><div style="display:flex;align-items:center"><b style="color:${r.tur==='Gelir'?'#16a34a':'#dc2626'}">${r.tur==='Gelir'?'+':'-'}${f}</b><button type="button" class="del" onclick="sil('${id}','${r.kategori}')">Sil</button></div>`;
+    lst.appendChild(div);
+  }
+  const gdK=Object.keys(ktGd),glK=Object.keys(ktGl);
+  document.getElementById("ozGd").innerHTML=gdK.length?gdK.map(k=>`<div class="so"><span>${k}</span><b>${ktGd[k].toLocaleString("tr-TR")} ₺</b></div>`).join(""):'<small style="color:#64748b">Gider yok.</small>';
+  document.getElementById("ozGl").innerHTML=glK.length?glK.map(k=>`<div class="so"><span>${k}</span><b>${ktGl[k].toLocaleString("tr-TR")} ₺</b></div>`).join(""):'<small style="color:#64748b">Ek gelir yok.</small>';
+  if(!say)lst.innerHTML='<small style="color:#64748b">Kayıt yok.</small>';
+  const kalan=(dv+tb.tutar+gl)-gd;document.getElementById("bilgi").innerText=`Kalan Net Bütçe (${tb.gun} Gün × ${tb.gunluk.toLocaleString("tr-TR")} ₺)`;
+  document.getElementById("devirBilgi").innerText=`Önceki Aydan Devir: ${dv>=0?'+':''}${dv.toLocaleString("tr-TR")} ₺`;
+  document.getElementById("taban").innerText=tb.tutar.toLocaleString("tr-TR")+" ₺";document.getElementById("gelir").innerText="+"+gl.toLocaleString("tr-TR")+" ₺";document.getElementById("gider").innerText="-"+gd.toLocaleString("tr-TR")+" ₺";
+  const n=document.getElementById("net");n.innerText=kalan.toLocaleString("tr-TR")+" ₺";n.style.color=kalan>=0?"#86efac":"#fca5a5";
+}
+function excel(){const s=ayEl.value;let c="\uFEFFTarih;Tür;Kategori;Açıklama;Tutar\n";for(const r of Object.values(kayitlar||{}))if(r.ay===s)c+=[r.tarih,r.tur,r.kategori,(r.aciklama||"-").replace(/;/g,","),String(r.tutar).replace(".",",")].join(";")+"\n";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv;charset=utf-8;"}));a.download="butce-"+s+".csv";a.click();}
+async function yukle(){try{const r1=await fetch(DB+"/kayitlar.json");kayitlar=(await r1.json())||{};try{const r2=await fetch(DB+"/ayarlar.json");ayarlar=(await r2.json())||{};}catch(e){}ciz();}catch(e){document.getElementById("lst").innerHTML="Hata: "+e.message;}}
+async function sil(id,ad){if(confirm(`"${ad}" kaydını silmek istediğinize emin misiniz?`)){await fetch(`${DB}/kayitlar/${id}.json`,{method:"DELETE"});yukle();}}
+document.getElementById("frm").onsubmit=async e=>{e.preventDefault();const b=document.getElementById("btn");b.disabled=true;const kat=document.getElementById("kat").value==="Diğer"?document.getElementById("ozel").value:document.getElementById("kat").value;await fetch(DB+"/kayitlar.json",{method:"POST",body:JSON.stringify({ay:ayEl.value,tarih:new Date().toLocaleDateString("tr-TR"),tur:document.getElementById("tur").value,kategori:kat,aciklama:document.getElementById("acik").value,tutar:document.getElementById("tut").value})});e.target.reset();document.getElementById("ozel").style.display="none";b.disabled=false;yukle();};
+</script>
+</body>
+</html>
